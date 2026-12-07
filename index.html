@@ -3,101 +3,86 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f766e">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta name="description" content="Note chaque achat auquel tu résistes et vois combien tu peux investir.">
   <title>Résiste &amp; Investis</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon.svg">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="top">
-    <h1>Résiste &amp; Investis</h1>
-  </header>
-
   <main>
     <!-- Solde -->
-    <section class="card hero" aria-live="polite">
+    <section class="hero" aria-live="polite">
       <p class="label">Disponible à investir</p>
       <p class="big" id="available">0,00 €</p>
-      <div class="stats">
-        <div><span class="label">Total économisé</span><strong id="totalSaved">0,00 €</strong></div>
-        <div><span class="label">Déjà investi</span><strong id="totalInvested">0,00 €</strong></div>
-      </div>
-      <div class="stats small">
-        <div><span class="label">Aujourd'hui</span><strong id="today">0,00 €</strong></div>
-        <div><span class="label">Semaine</span><strong id="week">0,00 €</strong></div>
-        <div><span class="label">Mois</span><strong id="month">0,00 €</strong></div>
-        <div><span class="label">Tentations</span><strong id="count">0</strong></div>
-      </div>
+      <dl class="stats">
+        <div><dt>Économisé</dt><dd id="totalSaved">0 €</dd></div>
+        <div><dt>Investi</dt><dd id="totalInvested">0 €</dd></div>
+        <div><dt>Ce mois</dt><dd id="month">0 €</dd></div>
+        <div><dt>Tentations</dt><dd id="count">0</dd></div>
+      </dl>
     </section>
 
     <!-- Ajout rapide -->
-    <section class="card">
-      <h2>J'ai résisté à…</h2>
-      <input id="what" class="text" type="text" maxlength="40" placeholder="Quoi ? (optionnel : café, snack…)" autocomplete="off">
-      <div class="chips" id="tags"></div>
+    <section>
+      <h2>J'ai résisté</h2>
       <div class="quick" id="quick"></div>
       <form id="customForm" class="row">
-        <input id="customAmount" class="text" type="text" inputmode="decimal" placeholder="Autre montant (ex : 3,50)" aria-label="Autre montant">
-        <button class="btn primary" type="submit">Ajouter</button>
+        <input id="customAmount" class="text" type="text" inputmode="decimal" placeholder="Autre montant" aria-label="Autre montant">
+        <button class="btn solid" type="submit">Ajouter</button>
       </form>
+      <input id="what" class="text note" type="text" maxlength="40" placeholder="Note (optionnel)" autocomplete="off" aria-label="Note">
+      <div class="chips" id="tags"></div>
     </section>
 
     <!-- Investir -->
-    <section class="card">
+    <section>
       <h2>J'ai investi</h2>
-      <p class="hint">Quand tu places réellement l'argent économisé, note-le ici : il sera déduit du montant disponible.</p>
       <form id="investForm" class="row">
-        <input id="investAmount" class="text" type="text" inputmode="decimal" placeholder="Montant investi" aria-label="Montant investi">
+        <input id="investAmount" class="text" type="text" inputmode="decimal" placeholder="Montant" aria-label="Montant investi">
         <button class="btn" type="button" id="investAll">Tout</button>
-        <button class="btn accent" type="submit">Valider</button>
+        <button class="btn solid" type="submit">Valider</button>
       </form>
     </section>
 
     <!-- Projection -->
-    <section class="card">
-      <h2>Et si j'investissais ?</h2>
-      <p class="hint">Projection basée sur ton rythme d'économie des 30 derniers jours, réinvesti chaque mois.</p>
-      <div class="row">
-        <label class="field">Rendement annuel
-          <span class="inline"><input id="rate" class="text" type="number" min="0" max="30" step="0.5" value="7"> %</span>
-        </label>
-        <label class="field">Durée
-          <span class="inline"><input id="years" class="text" type="number" min="1" max="50" step="1" value="10"> ans</span>
-        </label>
+    <section>
+      <h2>Projection</h2>
+      <div class="row params">
+        <label><input id="rate" class="text" type="number" min="0" max="30" step="0.5" value="7"> % / an</label>
+        <label><input id="years" class="text" type="number" min="1" max="50" step="1" value="10"> ans</label>
       </div>
       <p class="projection" id="projection"></p>
-      <p class="hint">Simulation indicative, les rendements ne sont pas garantis.</p>
     </section>
 
     <!-- Historique -->
-    <section class="card">
+    <section>
       <div class="row between">
         <h2>Historique</h2>
-        <button class="btn link" id="undo" type="button" hidden>Annuler le dernier</button>
+        <button class="link" id="undo" type="button" hidden>Annuler le dernier</button>
       </div>
       <ul class="history" id="history"></ul>
-      <p class="hint empty" id="empty">Rien pour l'instant. La prochaine fois que tu résistes, appuie sur un montant !</p>
+      <p class="muted" id="empty">Rien pour l'instant.</p>
     </section>
 
     <!-- Sauvegarde -->
-    <section class="card">
-      <h2>Sauvegarde</h2>
-      <p class="hint">Les données restent sur ton téléphone. Exporte-les de temps en temps pour ne rien perdre.</p>
-      <div class="row wrap">
-        <button class="btn" id="export" type="button">Exporter</button>
-        <label class="btn" for="importFile">Importer</label>
-        <input id="importFile" type="file" accept="application/json,.json" hidden>
-        <button class="btn danger" id="reset" type="button">Tout effacer</button>
-      </div>
+    <section class="footer">
+      <button class="link" id="export" type="button">Exporter</button>
+      <label class="link" for="importFile">Importer</label>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
+      <button class="link" id="reset" type="button">Tout effacer</button>
     </section>
   </main>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button type="button" id="toastAction" hidden>Annuler</button>
+  </div>
 
   <script src="app.js"></script>
 </body>

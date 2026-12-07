@@ -58,9 +58,26 @@
   }
 
   function removeEntry(id) {
+    const entry = state.entries.find((e) => e.id === id);
     state.entries = state.entries.filter((e) => e.id !== id);
     save();
     render();
+    return entry;
+  }
+
+  function restoreEntry(entry) {
+    if (!entry || state.entries.some((e) => e.id === entry.id)) return;
+    state.entries.push(entry);
+    save();
+    render();
+  }
+
+  // Supprime une entrée en proposant de la rétablir.
+  function deleteWithUndo(id) {
+    const entry = removeEntry(id);
+    if (!entry) return;
+    const what = entry.type === 'invest' ? 'Investissement' : 'Montant';
+    toast(`${what} de ${fmt(entry.cents)} retiré`, 'Rétablir', () => restoreEntry(entry));
   }
 
   // ---------- Calculs ----------
@@ -111,8 +128,6 @@
     $('available').textContent = fmt(Math.max(0, t.available));
     $('totalSaved').textContent = fmt(t.saved);
     $('totalInvested').textContent = fmt(t.invested);
-    $('today').textContent = fmt(t.today);
-    $('week').textContent = fmt(t.week);
     $('month').textContent = fmt(t.month);
     $('count').textContent = String(t.count);
     renderProjection(t);
@@ -129,14 +144,13 @@
     const el = $('projection');
 
     if (capital === 0 && monthly === 0) {
-      el.textContent = 'Commence à noter tes tentations évitées pour voir une projection.';
+      el.textContent = 'Ajoute un premier montant pour voir la projection.';
       return;
     }
     el.innerHTML =
-      `En gardant ton rythme actuel (<b>${fmt(monthly)}</b> / mois) et en investissant tout ` +
-      `à ${rate.toLocaleString('fr-FR')} % par an, tu aurais dans ${years} an${years > 1 ? 's' : ''} environ :<br>` +
-      `<strong>${fmt(Math.round(withInvest))}</strong><br>` +
-      `<span class="hint">contre ${fmt(Math.round(withoutInvest))} si l'argent dormait simplement de côté.</span>`;
+      `Dans ${years} an${years > 1 ? 's' : ''}, au rythme de ${fmt(monthly)} / mois, investi à ${rate.toLocaleString('fr-FR')} % :` +
+      `<strong>${fmt(Math.round(withInvest))}</strong>` +
+      `Sans investir : ${fmt(Math.round(withoutInvest))}. Estimation, rendement non garanti.`;
   }
 
   function renderHistory() {
@@ -181,9 +195,7 @@
       del.type = 'button';
       del.setAttribute('aria-label', 'Supprimer');
       del.textContent = '✕';
-      del.addEventListener('click', () => {
-        if (confirm(`Supprimer ${fmt(e.cents)} ${e.label ? '(' + e.label + ')' : ''} ?`)) removeEntry(e.id);
-      });
+      del.addEventListener('click', () => deleteWithUndo(e.id));
 
       li.append(what, val, del);
       list.appendChild(li);
@@ -192,23 +204,37 @@
 
   function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
 
+  // Message en bas d'écran, avec un bouton d'action optionnel (ex : Annuler).
   let toastTimer;
-  function toast(msg) {
-    const el = $('toast');
-    el.textContent = msg;
-    el.classList.add('show');
+  let toastCallback = null;
+  function toast(msg, actionLabel, onAction) {
+    const btn = $('toastAction');
+    $('toastMsg').textContent = msg;
+    toastCallback = onAction || null;
+    btn.hidden = !onAction;
+    btn.textContent = actionLabel || '';
+    $('toast').classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    toastTimer = setTimeout(hideToast, onAction ? 6000 : 2200);
+  }
+  function hideToast() {
+    $('toast').classList.remove('show');
+    toastCallback = null;
   }
 
   function buzz() {
     if (navigator.vibrate) navigator.vibrate(30);
   }
 
-  const CHEERS = ['Bien joué !', 'Bravo !', 'Une victoire de plus !', 'Ton futur toi te remercie !', 'Solide !', 'Discipline 💪'];
-  function cheer(cents) {
-    const t = totals();
-    toast(`+${fmtShort(cents)} · ${CHEERS[Math.floor(Math.random() * CHEERS.length)]} Total : ${fmt(t.saved)}`);
+  // Enregistre une économie et propose de l'annuler tout de suite.
+  function addSaving(cents) {
+    const entry = addEntry('save', cents, currentLabel());
+    buzz();
+    resetLabel();
+    toast(`+${fmtShort(cents)} économisés`, 'Annuler', () => {
+      removeEntry(entry.id);
+      toast(`${fmtShort(cents)} annulés`);
+    });
   }
 
   function currentLabel() {
@@ -230,10 +256,9 @@
       b.type = 'button';
       b.textContent = fmtShort(cents);
       b.addEventListener('click', () => {
-        addEntry('save', cents, currentLabel());
-        buzz();
-        cheer(cents);
-        resetLabel();
+        addSaving(cents);
+        b.classList.add('flash');
+        setTimeout(() => b.classList.remove('flash'), 150);
       });
       quick.appendChild(b);
     }
@@ -256,11 +281,8 @@
       ev.preventDefault();
       const cents = parseAmount($('customAmount').value);
       if (!cents) { toast('Montant invalide (ex : 3,50)'); return; }
-      addEntry('save', cents, currentLabel());
       $('customAmount').value = '';
-      buzz();
-      cheer(cents);
-      resetLabel();
+      addSaving(cents);
     });
 
     $('investAll').addEventListener('click', () => {
@@ -274,9 +296,18 @@
       if (!cents) { toast('Montant invalide'); return; }
       const avail = totals().available;
       if (cents > avail && !confirm(`Tu n'as que ${fmt(Math.max(0, avail))} disponible. Enregistrer quand même ${fmt(cents)} ?`)) return;
-      addEntry('invest', cents);
+      const entry = addEntry('invest', cents);
       $('investAmount').value = '';
-      toast(`${fmt(cents)} investis. Ton argent travaille pour toi 🚀`);
+      toast(`${fmt(cents)} investis`, 'Annuler', () => {
+        removeEntry(entry.id);
+        toast('Investissement annulé');
+      });
+    });
+
+    $('toastAction').addEventListener('click', () => {
+      const cb = toastCallback;
+      hideToast();
+      if (cb) cb();
     });
 
     $('rate').value = state.rate;
@@ -293,8 +324,7 @@
     $('undo').addEventListener('click', () => {
       const last = [...state.entries].sort((a, b) => b.ts - a.ts)[0];
       if (!last) return;
-      removeEntry(last.id);
-      toast(`Annulé : ${fmt(last.cents)}`);
+      deleteWithUndo(last.id);
     });
 
     $('export').addEventListener('click', () => {
@@ -326,18 +356,23 @@
         $('years').value = state.years;
         save();
         render();
-        toast('Import réussi ✅');
+        toast('Import réussi');
       } catch {
         toast('Fichier invalide');
       }
     });
 
     $('reset').addEventListener('click', () => {
-      if (!confirm('Effacer toutes les données ? Pense à exporter avant.')) return;
+      if (!confirm('Effacer toutes les données ?')) return;
+      const backup = state.entries;
       state.entries = [];
       save();
       render();
-      toast('Données effacées');
+      toast('Données effacées', 'Annuler', () => {
+        state.entries = backup;
+        save();
+        render();
+      });
     });
   }
 

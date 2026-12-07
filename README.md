@@ -10,9 +10,9 @@ Petite application web (installable sur le téléphone) pour noter chaque fois q
 - **Tableau de bord** : disponible à investir, total économisé, aujourd'hui / semaine / mois, nombre de tentations évitées.
 - **« J'ai investi »** : quand tu places réellement l'argent, tu le notes et il est déduit du disponible.
 - **Projection** : ce que deviendrait ton épargne si tu gardes ton rythme et que tu l'investis (rendement et durée réglables).
-- **Historique** groupé par jour, suppression d'une entrée, « annuler le dernier ».
+- **Annuler** : après chaque ajout ou investissement, un bouton « Annuler » apparaît quelques secondes. Dans l'historique, ✕ retire une entrée (avec « Rétablir » en cas d'erreur).
 - **Sauvegarde** : export / import en JSON. Les données restent sur l'appareil (`localStorage`), rien n'est envoyé nulle part.
-- Fonctionne **hors ligne** et s'installe comme une appli (PWA), thème clair/sombre automatique.
+- Fonctionne **hors ligne** et s'installe comme une appli (PWA), style minimaliste noir & blanc (clair/sombre automatique).
 
 ## Lancer en local
 
