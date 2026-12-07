@@ -1,4 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" fill="#000000"/>
-  <text x="256" y="350" font-family="Helvetica, Arial, sans-serif" font-size="300" font-weight="300" text-anchor="middle" fill="#ffffff">$</text>
+  <g fill="none" stroke="#ffffff" stroke-width="56">
+    <path d="M256 84 V428"/>
+    <path d="M346 184 C328 152 296 138 256 138 C204 138 172 164 172 204 C172 246 212 256 256 264 C302 272 342 284 342 326 C342 366 306 384 256 384 C212 384 180 368 162 334"/>
+  </g>
 </svg>
