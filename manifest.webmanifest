@@ -1,0 +1,14 @@
+{
+  "name": "Résiste & Investis",
+  "short_name": "Résiste",
+  "description": "Note chaque achat auquel tu résistes et vois combien tu peux investir.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f5",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
